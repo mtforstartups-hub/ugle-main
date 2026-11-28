@@ -18,9 +18,11 @@ const menuItems = [
       { id: 3, title: "Journalists", slug: "journalists" },
     ],
   },
-  { id: 3, title: "Pricing", slug: "/pricing", subItems: [] },
-  { id: 4, title: "Security", slug: "/security", subItems: [] },
-  { id: 5, title: "Answers", slug: "/answers", subItems: [] },
+  { id: 3, title: "Benchmarks", slug: "/benchmarks", subItems: [] },
+  { id: 4, title: "Integrations", slug: "/integrations", subItems: [] },
+  { id: 5, title: "Pricing", slug: "/pricing", subItems: [] },
+  { id: 6, title: "Security", slug: "/security", subItems: [] },
+  { id: 7, title: "Answers", slug: "/answers", subItems: [] },
 ];
 
 export default function Header() {
@@ -56,7 +58,7 @@ export default function Header() {
           </div>
 
           {/* Desktop nav */}
-          <nav className="hidden md:flex items-center gap-8 font-medium text-sm text-ugle-slate ml-auto">
+          <nav className="hidden md:flex items-center gap-5 lg:gap-7 font-medium text-sm text-ugle-slate ml-auto whitespace-nowrap">
             {menuItems.map((item) => (
               <div key={item.id} className="relative group">
                 <Link

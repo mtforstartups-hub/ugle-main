@@ -89,7 +89,7 @@ export default async function Pricing() {
         />
 
         {/* ── FAQ — always visible ── */}
-        <PricingFaq />
+        <PricingFaq priceConfig={priceConfig} region={region} />
       </div>
     </div>
   );
