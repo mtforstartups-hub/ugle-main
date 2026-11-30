@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Hero from "@/app/components/homepage/Hero";
 import HowItWorks from "@/app/components/homepage/HowItWorks";
 import Problem from "@/app/components/homepage/Problem";
-import Workflow from "@/app/components/homepage/Workflow";
+import Workflow, { FinalCta } from "@/app/components/homepage/Workflow";
+import BenchmarkSocialProof from "@/app/components/homepage/BenchmarkSocialProof";
 import { canonicalFor } from "@/app/lib/seo";
 
 export const metadata: Metadata = {
@@ -16,6 +17,8 @@ export default function Home() {
       <Problem />
       <HowItWorks />
       <Workflow />
+      <BenchmarkSocialProof />
+      <FinalCta />
     </>
   );
 }
