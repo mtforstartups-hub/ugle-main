@@ -27,6 +27,7 @@ export async function revalidateBlogPaths(slug?: string | null, previousSlug?: s
   safeRevalidate("/sitemap.xml");
   safeRevalidate("/blog/rss.xml");
   safeRevalidate("/llms.txt");
+  safeRevalidate("/llms-full.txt");
 }
 
 export async function revalidateAnswersPaths(slug?: string | null, previousSlug?: string | null) {
@@ -36,6 +37,7 @@ export async function revalidateAnswersPaths(slug?: string | null, previousSlug?
   safeRevalidate("/sitemap.xml");
   safeRevalidate("/answers/rss.xml");
   safeRevalidate("/llms.txt");
+  safeRevalidate("/llms-full.txt");
 }
 
 /**

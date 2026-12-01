@@ -30,8 +30,15 @@ export async function generateMetadata({
     ? `/blog?page=${pageNum}`
     : "/blog";
 
+  const baseTitle = "Local-First Media Search Blog";
+  const heroTitle = settings?.heroTitle?.trim();
+  const title =
+    heroTitle && /search|audio|video|media|local/i.test(heroTitle)
+      ? heroTitle
+      : baseTitle;
+
   return pageMetadata({
-    title: settings?.heroTitle ?? "Blog",
+    title,
     description:
       settings?.heroDescription ??
       "Insights, philosophy, and technical deep-dives into local-first audio search, on-device AI transcription, and privacy-first media workflows.",

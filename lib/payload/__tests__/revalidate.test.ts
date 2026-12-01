@@ -24,6 +24,7 @@ describe("revalidation helpers", () => {
       "/sitemap.xml",
       "/blog/rss.xml",
       "/llms.txt",
+      "/llms-full.txt",
     ]);
   });
 
@@ -51,6 +52,7 @@ describe("revalidation helpers", () => {
       "/sitemap.xml",
       "/answers/rss.xml",
       "/llms.txt",
+      "/llms-full.txt",
     ]);
   });
 

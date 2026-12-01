@@ -19,6 +19,8 @@ export async function GET() {
     "",
     "Ugle is a local-first search application for media professionals, newsrooms, journalists, and podcast producers. It indexes video and audio archives directly on-device with sub-30ms search, 90+ supported languages, and zero cloud uploads.",
     "",
+    `For the full-text corpus of all published articles and answers, see [llms-full.txt](${SITE_URL}/llms-full.txt).`,
+    "",
     "## Core Pages",
     "",
     `- [Overview](${SITE_URL}/): Product overview, key differentiators, and features.`,

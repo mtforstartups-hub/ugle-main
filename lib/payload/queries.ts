@@ -113,6 +113,19 @@ export async function getPublishedPostsForIndex() {
   return result.docs.filter((post) => Boolean(post.slug));
 }
 
+export async function getPublishedPostsFull(): Promise<Post[]> {
+  const payload = await getPayloadClient();
+  const result = await payload.find({
+    collection: "posts",
+    where: { _status: { equals: "published" } },
+    sort: "-publishedAt",
+    limit: 1000,
+    depth: 1,
+    pagination: false,
+  });
+  return (result.docs as Post[]).filter((post) => Boolean(post.slug));
+}
+
 export const getPostBySlug = cache(
   async (slug: string): Promise<Post | null> => {
     const payload = await getPayloadClient();
@@ -286,6 +299,19 @@ export async function getPublishedAnswersForIndex() {
     },
   });
   return result.docs.filter((answer) => Boolean(answer.slug));
+}
+
+export async function getPublishedAnswersFull(): Promise<Answer[]> {
+  const payload = await getPayloadClient();
+  const result = await payload.find({
+    collection: "answers",
+    where: { _status: { equals: "published" } },
+    sort: "order",
+    limit: 1000,
+    depth: 1,
+    pagination: false,
+  });
+  return (result.docs as Answer[]).filter((answer) => Boolean(answer.slug));
 }
 
 export async function getAllAuthorSlugs() {
