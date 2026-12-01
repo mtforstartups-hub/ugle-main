@@ -103,7 +103,7 @@ export default buildConfig({
   cors: [process.env.NEXT_PUBLIC_SERVER_URL || ""].filter(Boolean),
   db: postgresAdapter({
     pool: { connectionString: databaseUrl },
-    push: process.env.NODE_ENV !== "production" && !process.env.CI && !process.env.VERCEL,
+    push: process.env.NODE_ENV !== "production",
   }),
   sharp,
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
