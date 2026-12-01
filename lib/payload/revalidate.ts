@@ -26,6 +26,7 @@ export async function revalidateBlogPaths(slug?: string | null, previousSlug?: s
   if (previousSlug && previousSlug !== slug) safeRevalidate(`/blog/${previousSlug}`);
   safeRevalidate("/sitemap.xml");
   safeRevalidate("/blog/rss.xml");
+  safeRevalidate("/llms.txt");
 }
 
 export async function revalidateAnswersPaths(slug?: string | null, previousSlug?: string | null) {
@@ -34,6 +35,7 @@ export async function revalidateAnswersPaths(slug?: string | null, previousSlug?
   if (previousSlug && previousSlug !== slug) safeRevalidate(`/answers/${previousSlug}`);
   safeRevalidate("/sitemap.xml");
   safeRevalidate("/answers/rss.xml");
+  safeRevalidate("/llms.txt");
 }
 
 /**

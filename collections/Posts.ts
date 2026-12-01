@@ -74,6 +74,16 @@ export const Posts: CollectionConfig = {
       admin: { description: "Used on cards and as fallback meta description. Max ~300 chars." },
     },
     {
+      name: "tldr",
+      type: "textarea",
+      required: false,
+      maxLength: 500,
+      admin: {
+        description:
+          "Optional 40–60 word direct answer shown at the top of the article for readers and AI answer extraction.",
+      },
+    },
+    {
       name: "heroImage",
       type: "upload",
       relationTo: "media",

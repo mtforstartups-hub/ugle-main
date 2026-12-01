@@ -15,7 +15,7 @@ describe("revalidation helpers", () => {
     revalidatePath.mockReset();
   });
 
-  it("revalidates the blog index, the post, sitemap and RSS", async () => {
+  it("revalidates the blog index, the post, sitemap, RSS and llms.txt", async () => {
     await revalidateBlogPaths("hello-world");
 
     expect(revalidatePath.mock.calls.map(([path]) => path)).toEqual([
@@ -23,6 +23,7 @@ describe("revalidation helpers", () => {
       "/blog/hello-world",
       "/sitemap.xml",
       "/blog/rss.xml",
+      "/llms.txt",
     ]);
   });
 
@@ -49,6 +50,7 @@ describe("revalidation helpers", () => {
       "/answers/is-my-data-private",
       "/sitemap.xml",
       "/answers/rss.xml",
+      "/llms.txt",
     ]);
   });
 

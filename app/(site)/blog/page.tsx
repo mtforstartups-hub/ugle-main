@@ -15,12 +15,28 @@ import { pageMetadata } from "@/app/lib/seo";
 
 const MAX_FEATURED_POSTS = 4;
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string; category?: string }>;
+}): Promise<Metadata> {
+  const { page = "1", category } = await searchParams;
+  const pageNum = Math.max(1, parseInt(page, 10) || 1);
   const settings = await getBlogSettings();
+
+  const path = category
+    ? `/blog?category=${category}`
+    : pageNum > 1
+    ? `/blog?page=${pageNum}`
+    : "/blog";
+
   return pageMetadata({
     title: settings?.heroTitle ?? "Blog",
-    description: settings?.heroDescription ?? "Insights, philosophy, and technical deep-dives into local-first audio search, on-device AI transcription, and privacy-first media workflows.",
-    path: "/blog",
+    description:
+      settings?.heroDescription ??
+      "Insights, philosophy, and technical deep-dives into local-first audio search, on-device AI transcription, and privacy-first media workflows.",
+    path,
+    rssUrl: "/blog/rss.xml",
   });
 }
 

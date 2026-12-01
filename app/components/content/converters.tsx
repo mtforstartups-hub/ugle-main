@@ -49,17 +49,46 @@ function isExternalHref(href: string) {
   return /^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(href) || href.startsWith("mailto:");
 }
 
+const COLLECTION_ROUTE_PREFIX: Record<string, string> = {
+  posts: "/blog",
+  answers: "/answers",
+  authors: "/authors",
+};
+
+type LinkFields = {
+  url?: string;
+  newTab?: boolean;
+  linkType?: "custom" | "internal";
+  doc?: {
+    relationTo?: string;
+    value?: { slug?: string } | number | string;
+  };
+};
+
+export function resolveLinkHref(fields?: LinkFields): string {
+  if (!fields) return "#";
+
+  const relation = fields.doc;
+  const relationSlug =
+    relation?.value && typeof relation.value === "object"
+      ? relation.value.slug
+      : undefined;
+
+  if (relationSlug && relation?.relationTo) {
+    const prefix = COLLECTION_ROUTE_PREFIX[relation.relationTo] ?? `/${relation.relationTo}`;
+    return `${prefix}/${relationSlug}`;
+  }
+
+  return fields.url ?? "#";
+}
+
 export const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) => ({
   ...defaultConverters,
   link: ({ node, nodesToJSX }) => {
-    const relation = node.fields?.doc as
-      | { relationTo?: string; value?: { slug?: string } | number }
-      | undefined;
-    const relationSlug =
-      relation?.value && typeof relation.value === "object" ? relation.value.slug : undefined;
-    const href = node.fields?.url ?? relationSlug ?? "#";
+    const fields = node.fields as LinkFields | undefined;
+    const href = resolveLinkHref(fields);
     const children = nodesToJSX({ nodes: node.children });
-    const newTab = node.fields?.newTab;
+    const newTab = fields?.newTab;
 
     if (isExternalHref(href)) {
       return (

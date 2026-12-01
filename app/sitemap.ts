@@ -1,79 +1,80 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/app/lib/seo";
-import { getAllPostSlugs, getAllAnswerSlugs } from "@/lib/payload/queries";
+import {
+  getAllAuthorSlugs,
+  getPublishedAnswersForIndex,
+  getPublishedPostsForIndex,
+} from "@/lib/payload/queries";
 
-type RouteEntry = {
-  lastModified: string;
-  changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
-  priority: number;
-};
+export const revalidate = 300;
 
-const STATIC_ROUTES: Record<string, RouteEntry> = {
-  "": { lastModified: "2026-09-16", changeFrequency: "monthly", priority: 1.0 },
-  "/about": { lastModified: "2026-08-24", changeFrequency: "monthly", priority: 0.8 },
-  "/how-it-works": { lastModified: "2026-08-24", changeFrequency: "monthly", priority: 0.8 },
-  "/pricing": { lastModified: "2026-09-16", changeFrequency: "monthly", priority: 0.8 },
-  "/use-cases": { lastModified: "2026-07-16", changeFrequency: "monthly", priority: 0.7 },
-  "/education": { lastModified: "2026-08-24", changeFrequency: "monthly", priority: 0.7 },
-  "/blog": { lastModified: "2026-09-16", changeFrequency: "weekly", priority: 0.7 },
-  "/answers": { lastModified: "2026-11-07", changeFrequency: "weekly", priority: 0.7 },
-  "/changelog": { lastModified: "2026-09-16", changeFrequency: "weekly", priority: 0.6 },
-  "/download": { lastModified: "2026-08-24", changeFrequency: "monthly", priority: 0.6 },
-  "/request-trial": { lastModified: "2026-09-16", changeFrequency: "monthly", priority: 0.6 },
-  "/request-demo": { lastModified: "2026-08-24", changeFrequency: "monthly", priority: 0.6 },
-  "/contact": { lastModified: "2026-08-24", changeFrequency: "yearly", priority: 0.5 },
-  "/security": { lastModified: "2026-08-24", changeFrequency: "yearly", priority: 0.4 },
-  "/privacy-policy": { lastModified: "2026-08-24", changeFrequency: "yearly", priority: 0.3 },
-  "/terms": { lastModified: "2026-08-24", changeFrequency: "yearly", priority: 0.3 },
-  "/eula": { lastModified: "2026-08-24", changeFrequency: "yearly", priority: 0.3 },
-  "/notice": { lastModified: "2026-08-24", changeFrequency: "yearly", priority: 0.3 },
+const STATIC_ROUTES: Record<string, string> = {
+  "": "2026-09-16",
+  "/about": "2026-08-24",
+  "/how-it-works": "2026-08-24",
+  "/pricing": "2026-09-16",
+  "/use-cases": "2026-07-16",
+  "/education": "2026-08-24",
+  "/blog": "2026-09-16",
+  "/answers": "2026-11-07",
+  "/changelog": "2026-09-16",
+  "/download": "2026-08-24",
+  "/request-trial": "2026-09-16",
+  "/request-demo": "2026-08-24",
+  "/contact": "2026-08-24",
+  "/security": "2026-08-24",
+  "/privacy-policy": "2026-08-24",
+  "/terms": "2026-08-24",
+  "/eula": "2026-08-24",
+  "/notice": "2026-08-24",
 };
 
 // Use-case slugs — keep in sync with generateStaticParams in app/use-cases/[slug]/page.tsx
-const USE_CASE_ROUTES: Record<string, RouteEntry> = {
-  newsrooms: { lastModified: "2026-07-16", changeFrequency: "monthly", priority: 0.7 },
-  podcasts: { lastModified: "2026-07-16", changeFrequency: "monthly", priority: 0.7 },
-  journalists: { lastModified: "2026-07-16", changeFrequency: "monthly", priority: 0.7 },
+const USE_CASE_ROUTES: Record<string, string> = {
+  newsrooms: "2026-07-16",
+  podcasts: "2026-07-16",
+  journalists: "2026-07-16",
 };
 
-function toEntry(path: string, route: RouteEntry): MetadataRoute.Sitemap[number] {
+function toEntry(path: string, lastModified: string | Date): MetadataRoute.Sitemap[number] {
   return {
     url: `${SITE_URL}${path}`,
-    lastModified: new Date(route.lastModified),
-    changeFrequency: route.changeFrequency,
-    priority: route.priority,
+    lastModified: lastModified instanceof Date ? lastModified : new Date(lastModified),
   };
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [postSlugs, answerSlugs] = await Promise.all([
-    getAllPostSlugs(),
-    getAllAnswerSlugs(),
+  const [posts, answers, authorSlugs] = await Promise.all([
+    getPublishedPostsForIndex(),
+    getPublishedAnswersForIndex(),
+    getAllAuthorSlugs(),
   ]);
 
-  const staticRoutes = Object.entries(STATIC_ROUTES).map(([path, route]) =>
-    toEntry(path, route)
+  const staticRoutes = Object.entries(STATIC_ROUTES).map(([path, date]) =>
+    toEntry(path, date),
   );
 
-  const blogRoutes = postSlugs.map((slug) =>
-    toEntry(`/blog/${slug}`, {
-      lastModified: new Date().toISOString().split("T")[0],
-      changeFrequency: "monthly",
-      priority: 0.6,
-    })
+  const blogRoutes = posts.map((post) =>
+    toEntry(`/blog/${post.slug}`, post.updatedAt ?? post.publishedAt),
   );
 
-  const answerRoutes = answerSlugs.map((slug) =>
-    toEntry(`/answers/${slug}`, {
-      lastModified: new Date().toISOString().split("T")[0],
-      changeFrequency: "monthly",
-      priority: 0.6,
-    })
+  const answerRoutes = answers.map((answer) =>
+    toEntry(`/answers/${answer.slug}`, answer.updatedAt ?? answer.publishedAt),
   );
 
-  const useCaseRoutes = Object.entries(USE_CASE_ROUTES).map(([slug, route]) =>
-    toEntry(`/use-cases/${slug}`, route)
+  const authorRoutes = authorSlugs.map((slug) =>
+    toEntry(`/authors/${slug}`, new Date().toISOString().split("T")[0]),
   );
 
-  return [...staticRoutes, ...blogRoutes, ...answerRoutes, ...useCaseRoutes];
+  const useCaseRoutes = Object.entries(USE_CASE_ROUTES).map(([slug, date]) =>
+    toEntry(`/use-cases/${slug}`, date),
+  );
+
+  return [
+    ...staticRoutes,
+    ...blogRoutes,
+    ...answerRoutes,
+    ...authorRoutes,
+    ...useCaseRoutes,
+  ];
 }

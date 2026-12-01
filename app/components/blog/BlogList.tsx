@@ -124,17 +124,36 @@ export default function BlogList({
         </p>
       )}
 
-      {/* Crawler-accessible static links for all articles so search engines discover every post */}
-      <nav aria-label="All Articles" className="sr-only">
-        <h2>All Articles</h2>
-        <ul>
-          {items.map((item) => (
-            <li key={item.slug}>
-              <Link href={item.path}>{item.title}</Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      {/* Crawlable pagination links for search engines and direct page navigation */}
+      {totalPages > 1 && (
+        <nav
+          aria-label="Blog pagination"
+          className="flex flex-wrap items-center justify-center gap-1.5"
+        >
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => {
+            const params = new URLSearchParams();
+            if (p > 1) params.set("page", String(p));
+            if (category) params.set("category", category);
+            const query = params.toString();
+            const href = query ? `/blog?${query}` : "/blog";
+            const isCurrent = p === page;
+            return (
+              <Link
+                key={p}
+                href={href}
+                aria-current={isCurrent ? "page" : undefined}
+                className={`inline-flex h-9 w-9 items-center justify-center rounded-lg text-[13px] font-bold transition-colors ${
+                  isCurrent
+                    ? "bg-[#75C043] text-white"
+                    : "text-ugle-gray hover:bg-ugle-light/60 hover:text-ugle-slate"
+                }`}
+              >
+                {p}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
     </div>
   );
 }
