@@ -22,7 +22,7 @@
     "migrate": "bun run payload migrate",
     "migrate:create": "bun run payload migrate:create",
     "seed": "bun --bun scripts/seed/index.ts",
-    "ci": "payload migrate && next build"
+    "ci": "bun run migrate && bun run build"
   },
   "dependencies": {
     "@marsidev/react-turnstile": "^1.5.3",
