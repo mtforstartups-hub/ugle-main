@@ -21,6 +21,7 @@ import {
   getFeaturedPosts,
   getPostBySlug,
   getPostsPage,
+  getRelatedAnswersForPost,
   getRelatedPosts,
   getRelatedPostsForAnswer,
 } from "../queries";
@@ -107,6 +108,29 @@ describe("payload queries", () => {
       mocks.find.mockResolvedValue({ docs: [post(5, { _status: "published" })] });
       const result = await getRelatedPostsForAnswer(answer({ relatedPosts: [5, 5] }));
       expect(result.map((p) => p.id)).toEqual([5]);
+    });
+  });
+
+  describe("getRelatedAnswersForPost", () => {
+    const answerDoc = (id: number, overrides: Partial<Answer> = {}) =>
+      ({ id, slug: `a-${id}`, question: `Q${id}?`, _status: "published", ...overrides }) as unknown as Answer;
+
+    it("deduplicates answer IDs before applying the limit", async () => {
+      mocks.find.mockResolvedValue({
+        docs: [answerDoc(10), answerDoc(11), answerDoc(12)],
+      });
+      const source = post(1, { relatedAnswers: [10, 10, 11, 12, 13] });
+
+      const result = await getRelatedAnswersForPost(source, 3);
+
+      expect(mocks.find).toHaveBeenCalledWith(
+        expect.objectContaining({
+          collection: "answers",
+          where: { id: { in: [10, 11, 12] }, _status: { equals: "published" } },
+          limit: 3,
+        }),
+      );
+      expect(result.map((item) => item.id)).toEqual([10, 11, 12]);
     });
   });
 

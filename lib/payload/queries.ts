@@ -186,9 +186,18 @@ export async function getRelatedAnswersForPost(
   post: Post,
   limit = 3,
 ): Promise<Answer[]> {
-  const selected = Array.isArray(post.relatedAnswers)
-    ? post.relatedAnswers.slice(0, limit)
-    : [];
+  const raw = Array.isArray(post.relatedAnswers) ? post.relatedAnswers : [];
+  if (raw.length === 0) return [];
+
+  const seen = new Set<number>();
+  const selected = raw
+    .filter((item) => {
+      const id = typeof item === "object" ? item.id : item;
+      if (typeof id !== "number" || seen.has(id)) return false;
+      seen.add(id);
+      return true;
+    })
+    .slice(0, limit);
 
   if (selected.length === 0) return [];
 
