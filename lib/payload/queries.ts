@@ -182,6 +182,49 @@ export async function getRelatedPosts(post: Post, limit = 3): Promise<Post[]> {
     .filter((item): item is Post => Boolean(item));
 }
 
+export async function getRelatedAnswersForPost(
+  post: Post,
+  limit = 3,
+): Promise<Answer[]> {
+  const selected = Array.isArray(post.relatedAnswers)
+    ? post.relatedAnswers.slice(0, limit)
+    : [];
+
+  if (selected.length === 0) return [];
+
+  const populated = selected.filter(
+    (item): item is Answer => typeof item === "object" && item._status === "published",
+  );
+  const ids = selected.filter(
+    (item): item is number => typeof item === "number",
+  );
+
+  if (ids.length === 0) return populated;
+
+  const payload = await getPayloadClient();
+  const result = await payload.find({
+    collection: "answers",
+    where: {
+      id: { in: ids },
+      _status: { equals: "published" },
+    },
+    limit: ids.length,
+    depth: 1,
+    pagination: false,
+  });
+
+  const byId = new Map(result.docs.map((doc) => [doc.id, doc as Answer]));
+  return selected
+    .map((item) =>
+      typeof item === "object"
+        ? item._status === "published"
+          ? item
+          : undefined
+        : byId.get(item),
+    )
+    .filter((item): item is Answer => Boolean(item));
+}
+
 export async function getAnswersPage({
   page = 1,
   limit = DEFAULT_ANSWERS_PER_PAGE,
