@@ -1,4 +1,29 @@
-import type { CollectionConfig } from "payload";
+import type { CollectionConfig, Payload } from "payload";
+
+async function resolveAuthorSlug(
+  author: unknown,
+  payload: Payload,
+): Promise<string | null> {
+  if (!author) return null;
+  if (typeof author === "object" && "slug" in author) {
+    return typeof (author as { slug?: unknown }).slug === "string"
+      ? (author as { slug: string }).slug
+      : null;
+  }
+  if (typeof author === "number" || typeof author === "string") {
+    try {
+      const doc = await payload.findByID({
+        collection: "authors",
+        id: author,
+        depth: 0,
+      });
+      return doc?.slug ?? null;
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
 import { slug } from "../fields/slug";
 import { contentEditor } from "../lib/payload/editor";
 import { estimateReadingTime } from "../lib/payload/reading-time";
@@ -47,18 +72,27 @@ export const Posts: CollectionConfig = {
       },
     ],
     afterChange: [
-      async ({ doc, previousDoc }) => {
+      async ({ doc, previousDoc, req }) => {
         // Payload creates an empty draft the first time the create view
         // renders. Calling revalidatePath during that render is unsupported
         // in Next.js, and an empty draft has no public paths to refresh.
         if (!doc.slug && !previousDoc?.slug) return doc;
-        await revalidateBlogPaths(doc.slug, previousDoc?.slug);
+        const [authorSlug, previousAuthorSlug] = await Promise.all([
+          resolveAuthorSlug(doc.author, req.payload),
+          resolveAuthorSlug(previousDoc?.author, req.payload),
+        ]);
+        await revalidateBlogPaths(doc.slug, previousDoc?.slug, [
+          authorSlug,
+          previousAuthorSlug,
+        ]);
         return doc;
       },
     ],
     afterDelete: [
-      async ({ doc }) => {
-        await revalidateBlogPaths((doc as { slug?: string })?.slug);
+      async ({ doc, req }) => {
+        const post = doc as { slug?: string; author?: unknown };
+        const authorSlug = await resolveAuthorSlug(post?.author, req.payload);
+        await revalidateBlogPaths(post?.slug, undefined, [authorSlug]);
         return doc;
       },
     ],

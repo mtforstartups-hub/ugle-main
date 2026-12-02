@@ -28,6 +28,16 @@ describe("revalidation helpers", () => {
     ]);
   });
 
+  it("revalidates unique author pages when authorSlugs are provided", async () => {
+    await revalidateBlogPaths("hello-world", undefined, ["alice", "bob", "alice", null]);
+
+    expect(revalidatePath).toHaveBeenCalledWith("/authors/alice");
+    expect(revalidatePath).toHaveBeenCalledWith("/authors/bob");
+    expect(
+      revalidatePath.mock.calls.filter(([path]) => path === "/authors/alice"),
+    ).toHaveLength(1);
+  });
+
   it("also refreshes the previous slug when it changed", async () => {
     await revalidateBlogPaths("new-slug", "old-slug");
 

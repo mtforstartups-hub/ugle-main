@@ -45,41 +45,12 @@ type ContentBlock =
 
 type NodeTypes = DefaultNodeTypes | SerializedBlockNode<ContentBlock>;
 
+import { resolveLinkHref, type LinkFields } from "@/lib/payload/link-href";
+
+export { resolveLinkHref };
+
 function isExternalHref(href: string) {
   return /^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(href) || href.startsWith("mailto:");
-}
-
-const COLLECTION_ROUTE_PREFIX: Record<string, string> = {
-  posts: "/blog",
-  answers: "/answers",
-  authors: "/authors",
-};
-
-type LinkFields = {
-  url?: string;
-  newTab?: boolean;
-  linkType?: "custom" | "internal";
-  doc?: {
-    relationTo?: string;
-    value?: { slug?: string } | number | string;
-  };
-};
-
-export function resolveLinkHref(fields?: LinkFields): string {
-  if (!fields) return "#";
-
-  const relation = fields.doc;
-  const relationSlug =
-    relation?.value && typeof relation.value === "object"
-      ? relation.value.slug
-      : undefined;
-
-  if (relationSlug && relation?.relationTo) {
-    const prefix = COLLECTION_ROUTE_PREFIX[relation.relationTo] ?? `/${relation.relationTo}`;
-    return `${prefix}/${relationSlug}`;
-  }
-
-  return fields.url ?? "#";
 }
 
 export const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) => ({

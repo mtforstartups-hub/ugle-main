@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/app/lib/seo";
 import {
-  getAllAuthorSlugs,
+  getAuthorsForIndex,
   getPublishedAnswersForIndex,
   getPublishedPostsForIndex,
 } from "@/lib/payload/queries";
@@ -36,18 +36,26 @@ const USE_CASE_ROUTES: Record<string, string> = {
   journalists: "2026-07-16",
 };
 
-function toEntry(path: string, lastModified: string | Date): MetadataRoute.Sitemap[number] {
+function toEntry(
+  path: string,
+  lastModified?: string | Date | null,
+): MetadataRoute.Sitemap[number] {
   return {
     url: `${SITE_URL}${path}`,
-    lastModified: lastModified instanceof Date ? lastModified : new Date(lastModified),
+    ...(lastModified
+      ? {
+          lastModified:
+            lastModified instanceof Date ? lastModified : new Date(lastModified),
+        }
+      : {}),
   };
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [posts, answers, authorSlugs] = await Promise.all([
+  const [posts, answers, authors] = await Promise.all([
     getPublishedPostsForIndex(),
     getPublishedAnswersForIndex(),
-    getAllAuthorSlugs(),
+    getAuthorsForIndex(),
   ]);
 
   const staticRoutes = Object.entries(STATIC_ROUTES).map(([path, date]) =>
@@ -62,8 +70,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     toEntry(`/answers/${answer.slug}`, answer.updatedAt ?? answer.publishedAt),
   );
 
-  const authorRoutes = authorSlugs.map((slug) =>
-    toEntry(`/authors/${slug}`, new Date().toISOString().split("T")[0]),
+  const authorRoutes = authors.map((author) =>
+    toEntry(`/authors/${author.slug}`, author.updatedAt),
   );
 
   const useCaseRoutes = Object.entries(USE_CASE_ROUTES).map(([slug, date]) =>

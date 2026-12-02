@@ -12,6 +12,8 @@ import {
   getPostsByAuthor,
 } from "@/lib/payload/queries";
 
+const AUTHOR_POSTS_PER_PAGE = 20;
+
 export async function generateStaticParams() {
   const slugs = await getAllAuthorSlugs();
   return slugs.map((slug) => ({ slug }));
@@ -19,10 +21,13 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ page?: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
+  const [{ slug }, { page = "1" }] = await Promise.all([params, searchParams]);
+  const pageNum = Math.max(1, parseInt(page, 10) || 1);
   const author = await getAuthorBySlug(slug);
 
   if (!author) {
@@ -33,27 +38,40 @@ export async function generateMetadata({
     };
   }
 
+  const path = pageNum > 1 ? `/authors/${slug}?page=${pageNum}` : `/authors/${slug}`;
+
   return pageMetadata({
     title: author.role ? `${author.name} (${author.role})` : author.name,
     description:
       author.bio?.trim() ||
       `Articles and guides written by ${author.name} on Ugle.`,
-    path: `/authors/${slug}`,
+    path,
   });
 }
 
 export default async function AuthorPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ page?: string }>;
 }) {
-  const { slug } = await params;
+  const [{ slug }, { page = "1" }] = await Promise.all([params, searchParams]);
+  const pageNum = Math.max(1, parseInt(page, 10) || 1);
   const author = await getAuthorBySlug(slug);
 
   if (!author) notFound();
 
-  const posts = await getPostsByAuthor(author.id);
-  const items = posts.map(mapPostToListItem);
+  const postsResult = await getPostsByAuthor(author.id, {
+    page: pageNum,
+    limit: AUTHOR_POSTS_PER_PAGE,
+  });
+
+  if (pageNum > postsResult.totalPages && postsResult.totalPages > 0) {
+    notFound();
+  }
+
+  const items = postsResult.docs.map(mapPostToListItem);
   const avatar =
     author.avatar && typeof author.avatar === "object" ? author.avatar : null;
   const sameAs = author.links?.map((l) => l.url).filter(Boolean) ?? [];
@@ -159,6 +177,36 @@ export default async function AuthorPage({
                 </Link>
               ))}
             </div>
+          )}
+          {postsResult.totalPages > 1 && (
+            <nav
+              aria-label="Author articles pagination"
+              className="mt-10 flex items-center justify-center gap-4"
+            >
+              {postsResult.hasPrevPage && (
+                <Link
+                  href={
+                    pageNum - 1 > 1
+                      ? `/authors/${slug}?page=${pageNum - 1}`
+                      : `/authors/${slug}`
+                  }
+                  className="px-4 py-2 rounded-lg text-[14px] font-semibold text-ugle-slate hover:text-[#5DA233] transition-colors"
+                >
+                  Previous
+                </Link>
+              )}
+              <span className="font-mono text-[13px] text-ugle-gray/70">
+                Page {pageNum} of {postsResult.totalPages}
+              </span>
+              {postsResult.hasNextPage && (
+                <Link
+                  href={`/authors/${slug}?page=${pageNum + 1}`}
+                  className="px-4 py-2 rounded-lg text-[14px] font-semibold text-ugle-slate hover:text-[#5DA233] transition-colors"
+                >
+                  Next
+                </Link>
+              )}
+            </nav>
           )}
         </section>
       </div>

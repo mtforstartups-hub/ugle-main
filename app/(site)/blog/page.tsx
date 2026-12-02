@@ -24,11 +24,11 @@ export async function generateMetadata({
   const pageNum = Math.max(1, parseInt(page, 10) || 1);
   const settings = await getBlogSettings();
 
-  const path = category
-    ? `/blog?category=${category}`
-    : pageNum > 1
-    ? `/blog?page=${pageNum}`
-    : "/blog";
+  const params = new URLSearchParams();
+  if (category) params.set("category", category);
+  if (pageNum > 1) params.set("page", String(pageNum));
+  const query = params.toString();
+  const path = query ? `/blog?${query}` : "/blog";
 
   const baseTitle = "Local-First Media Search Blog";
   const heroTitle = settings?.heroTitle?.trim();
@@ -53,7 +53,7 @@ export default async function page({
   searchParams: Promise<{ page?: string; category?: string }>;
 }) {
   const { page = "1", category } = await searchParams;
-  const pageNum = Math.max(1, parseInt(page, 10));
+  const pageNum = Math.max(1, parseInt(page, 10) || 1);
 
   // Featured posts get their own band on the first page. They are excluded
   // from the feed on every unfiltered page so they never appear twice; a
