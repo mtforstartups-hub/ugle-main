@@ -2,7 +2,7 @@ import { draftMode } from "next/headers";
 import type { Where } from "payload";
 import { cache } from "react";
 
-import type { Answer, BlogSetting, Media, Post } from "@/payload-types";
+import type { Answer, Author, BlogSetting, Media, Post } from "@/payload-types";
 import { getPayloadClient } from "./getPayload";
 
 async function isDraftMode(): Promise<boolean> {
@@ -86,11 +86,44 @@ export async function getAllPostSlugs() {
   const result = await payload.find({
     collection: "posts",
     where: { _status: { equals: "published" } },
-    limit: 1000,
+    limit: 0,
     depth: 0,
     pagination: false,
   });
   return result.docs.map((post) => post.slug).filter(Boolean) as string[];
+}
+
+export async function getPublishedPostsForIndex() {
+  const payload = await getPayloadClient();
+  const result = await payload.find({
+    collection: "posts",
+    where: { _status: { equals: "published" } },
+    sort: "-publishedAt",
+    limit: 0,
+    depth: 0,
+    pagination: false,
+    select: {
+      slug: true,
+      title: true,
+      excerpt: true,
+      publishedAt: true,
+      updatedAt: true,
+    },
+  });
+  return result.docs.filter((post) => Boolean(post.slug));
+}
+
+export async function getPublishedPostsFull(): Promise<Post[]> {
+  const payload = await getPayloadClient();
+  const result = await payload.find({
+    collection: "posts",
+    where: { _status: { equals: "published" } },
+    sort: "-publishedAt",
+    limit: 0,
+    depth: 1,
+    pagination: false,
+  });
+  return (result.docs as Post[]).filter((post) => Boolean(post.slug));
 }
 
 export const getPostBySlug = cache(
@@ -241,11 +274,99 @@ export async function getAllAnswerSlugs() {
   const result = await payload.find({
     collection: "answers",
     where: { _status: { equals: "published" } },
-    limit: 1000,
+    limit: 0,
     depth: 0,
     pagination: false,
   });
   return result.docs.map((answer) => answer.slug).filter(Boolean) as string[];
+}
+
+export async function getPublishedAnswersForIndex() {
+  const payload = await getPayloadClient();
+  const result = await payload.find({
+    collection: "answers",
+    where: { _status: { equals: "published" } },
+    sort: "order",
+    limit: 0,
+    depth: 0,
+    pagination: false,
+    select: {
+      slug: true,
+      question: true,
+      shortAnswer: true,
+      publishedAt: true,
+      updatedAt: true,
+    },
+  });
+  return result.docs.filter((answer) => Boolean(answer.slug));
+}
+
+export async function getPublishedAnswersFull(): Promise<Answer[]> {
+  const payload = await getPayloadClient();
+  const result = await payload.find({
+    collection: "answers",
+    where: { _status: { equals: "published" } },
+    sort: "order",
+    limit: 0,
+    depth: 1,
+    pagination: false,
+  });
+  return (result.docs as Answer[]).filter((answer) => Boolean(answer.slug));
+}
+
+export async function getAllAuthorSlugs() {
+  const payload = await getPayloadClient();
+  const result = await payload.find({
+    collection: "authors",
+    limit: 0,
+    depth: 0,
+    pagination: false,
+    select: { slug: true },
+  });
+  return result.docs.map((author) => author.slug).filter(Boolean) as string[];
+}
+
+export async function getAuthorsForIndex() {
+  const payload = await getPayloadClient();
+  const result = await payload.find({
+    collection: "authors",
+    limit: 0,
+    depth: 0,
+    pagination: false,
+    select: { slug: true, updatedAt: true },
+  });
+  return result.docs.filter((author) => Boolean(author.slug));
+}
+
+export const getAuthorBySlug = cache(
+  async (slug: string): Promise<Author | null> => {
+    const payload = await getPayloadClient();
+    const result = await payload.find({
+      collection: "authors",
+      where: { slug: { equals: slug } },
+      limit: 1,
+      depth: 1,
+    });
+    return (result.docs[0] as Author | undefined) ?? null;
+  },
+);
+
+export async function getPostsByAuthor(
+  authorId: number,
+  { page = 1, limit = 20 }: { page?: number; limit?: number } = {},
+) {
+  const payload = await getPayloadClient();
+  return payload.find({
+    collection: "posts",
+    where: {
+      _status: { equals: "published" },
+      author: { equals: authorId },
+    },
+    sort: "-publishedAt",
+    page,
+    limit,
+    depth: 2,
+  });
 }
 
 export const getAnswerBySlug = cache(

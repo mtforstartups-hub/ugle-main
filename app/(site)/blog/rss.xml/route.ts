@@ -1,7 +1,11 @@
 import { getPostsPage } from "@/lib/payload/queries";
-import { SITE_URL, absoluteUrl } from "@/app/lib/seo";
+import { SITE_URL } from "@/app/lib/seo";
 
 export const revalidate = 3600;
+
+function safeCdata(value: string): string {
+  return value.replace(/]]>/g, "]]]]><![CDATA[>");
+}
 
 export async function GET() {
   const postsResult = await getPostsPage({ limit: 20, page: 1 });
@@ -25,11 +29,11 @@ export async function GET() {
       .map((post) => {
         const postUrl = `${SITE_URL}/blog/${post.slug}`;
         const pubDate = new Date(post.publishedAt).toUTCString();
-        const description = post.excerpt.replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">");
-        const contentHtml = post.content ? JSON.stringify(post.content) : "";
+        const title = safeCdata(post.title);
+        const description = safeCdata(post.excerpt);
         return `
     <item>
-      <title><![CDATA[${post.title}]]></title>
+      <title><![CDATA[${title}]]></title>
       <link>${postUrl}</link>
       <guid isPermaLink="true">${postUrl}</guid>
       <pubDate>${pubDate}</pubDate>

@@ -60,7 +60,12 @@ type PageSeoInput = {
   path: string;
   ogType?: "website" | "article";
   socialImage?: SocialImage;
+  rssUrl?: string;
 };
+
+export function stripBrandSuffix(title: string): string {
+  return title.replace(/\s*[—|-]\s*Ugle$/i, "").trim() || title;
+}
 
 export function pageMetadata({
   title,
@@ -68,24 +73,35 @@ export function pageMetadata({
   path,
   ogType = "website",
   socialImage,
+  rssUrl,
 }: PageSeoInput): Metadata {
+  const cleanTitle = stripBrandSuffix(title);
   const image = socialImage ?? DEFAULT_SOCIAL_IMAGE;
 
   return {
-    title,
+    title: cleanTitle,
     description,
-    alternates: canonicalFor(path),
+    alternates: {
+      ...canonicalFor(path),
+      ...(rssUrl
+        ? {
+            types: {
+              "application/rss+xml": absoluteUrl(rssUrl),
+            },
+          }
+        : {}),
+    },
     openGraph: {
       ...OG_DEFAULTS,
       type: ogType,
       url: path,
-      title,
+      title: cleanTitle,
       description,
       images: socialImage ? [image] : OG_IMAGES,
     },
     twitter: {
       ...TWITTER_DEFAULTS,
-      title,
+      title: cleanTitle,
       description,
       images: [image.url],
     },

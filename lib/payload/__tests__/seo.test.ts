@@ -6,6 +6,7 @@ import {
   pageMetadata,
   serializeJsonLd,
   SITE_URL,
+  stripBrandSuffix,
 } from "@/app/lib/seo";
 
 describe("seo helpers", () => {
@@ -36,7 +37,30 @@ describe("seo helpers", () => {
     });
   });
 
+  describe("stripBrandSuffix", () => {
+    it("removes trailing brand suffixes to avoid duplicate title templates", () => {
+      expect(stripBrandSuffix("Why Local-First — Ugle")).toBe("Why Local-First");
+      expect(stripBrandSuffix("Why Local-First | Ugle")).toBe("Why Local-First");
+      expect(stripBrandSuffix("Why Local-First")).toBe("Why Local-First");
+      expect(stripBrandSuffix("Ugle")).toBe("Ugle");
+    });
+  });
+
   describe("pageMetadata", () => {
+    it("emits RSS alternate link when rssUrl is supplied", () => {
+      const meta = pageMetadata({
+        title: "Blog — Ugle",
+        description: "Latest posts",
+        path: "/blog",
+        rssUrl: "/blog/rss.xml",
+      });
+
+      expect(meta.title).toBe("Blog");
+      expect(meta.alternates).toEqual({
+        canonical: "/blog",
+        types: { "application/rss+xml": `${SITE_URL}/blog/rss.xml` },
+      });
+    });
     it("emits canonical, Open Graph and Twitter metadata", () => {
       const meta = pageMetadata({
         title: "Blog",

@@ -130,8 +130,20 @@ export default buildConfig({
     seoPlugin({
       collections: ["posts", "answers"],
       uploadsCollection: "media",
-      generateTitle: ({ doc }) => `${(doc as { title?: string; question?: string }).title ?? (doc as { question?: string }).question} — Ugle`,
-      generateDescription: ({ doc }) => ((doc as { excerpt?: string; shortAnswer?: string }).excerpt ?? (doc as { shortAnswer?: string }).shortAnswer ?? "") as string,
+      generateTitle: ({ doc }) =>
+        ((doc as { title?: string; question?: string }).title ??
+          (doc as { question?: string }).question ??
+          "") as string,
+      generateDescription: ({ doc }) =>
+        ((doc as { excerpt?: string; shortAnswer?: string }).excerpt ??
+          (doc as { shortAnswer?: string }).shortAnswer ??
+          "") as string,
+      generateURL: ({ doc, collectionSlug }) => {
+        const slug = (doc as { slug?: string })?.slug;
+        if (!slug) return "https://ugle.ai";
+        const prefix = collectionSlug === "posts" ? "blog" : collectionSlug;
+        return `https://ugle.ai/${prefix}/${slug}`;
+      },
     }),
     // Optional until the proxy-side redirect handler is implemented (see §8.7).
     redirectsPlugin({ collections: ["posts", "answers"] }),

@@ -15,12 +15,35 @@ import { pageMetadata } from "@/app/lib/seo";
 
 const MAX_FEATURED_POSTS = 4;
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string; category?: string }>;
+}): Promise<Metadata> {
+  const { page = "1", category } = await searchParams;
+  const pageNum = Math.max(1, parseInt(page, 10) || 1);
   const settings = await getBlogSettings();
+
+  const params = new URLSearchParams();
+  if (category) params.set("category", category);
+  if (pageNum > 1) params.set("page", String(pageNum));
+  const query = params.toString();
+  const path = query ? `/blog?${query}` : "/blog";
+
+  const baseTitle = "Local-First Media Search Blog";
+  const heroTitle = settings?.heroTitle?.trim();
+  const title =
+    heroTitle && /search|audio|video|media|local/i.test(heroTitle)
+      ? heroTitle
+      : baseTitle;
+
   return pageMetadata({
-    title: settings?.heroTitle ?? "Blog",
-    description: settings?.heroDescription ?? "Insights, philosophy, and technical deep-dives into local-first audio search, on-device AI transcription, and privacy-first media workflows.",
-    path: "/blog",
+    title,
+    description:
+      settings?.heroDescription ??
+      "Insights, philosophy, and technical deep-dives into local-first audio search, on-device AI transcription, and privacy-first media workflows.",
+    path,
+    rssUrl: "/blog/rss.xml",
   });
 }
 
@@ -30,7 +53,7 @@ export default async function page({
   searchParams: Promise<{ page?: string; category?: string }>;
 }) {
   const { page = "1", category } = await searchParams;
-  const pageNum = Math.max(1, parseInt(page, 10));
+  const pageNum = Math.max(1, parseInt(page, 10) || 1);
 
   // Featured posts get their own band on the first page. They are excluded
   // from the feed on every unfiltered page so they never appear twice; a

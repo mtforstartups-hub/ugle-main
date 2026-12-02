@@ -111,6 +111,46 @@ export default async function AnswerPage({
   const category =
     answer.category && typeof answer.category === "object" ? answer.category : null;
 
+  const publishedDate = new Date(answer.publishedAt);
+  const updatedDate = new Date(answer.updatedAt);
+  const showUpdated =
+    !Number.isNaN(updatedDate.getTime()) &&
+    updatedDate.toISOString().slice(0, 10) > publishedDate.toISOString().slice(0, 10);
+
+  const formatDate = (date: Date) =>
+    date.toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: answer.question,
+    description: answer.shortAnswer,
+    articleSection: category?.name,
+    datePublished: answer.publishedAt,
+    dateModified: answer.updatedAt,
+    author: {
+      "@type": "Organization",
+      name: "Ugle",
+      url: SITE_URL,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Ugle",
+      logo: {
+        "@type": "ImageObject",
+        url: `${SITE_URL}/ugle-icon.png`,
+      },
+    },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": absoluteUrl(`/answers/${slug}`),
+    },
+  };
+
   // Check if we're in draft mode for live preview banner
   const dm = await draftMode();
   const isPreview = dm.isEnabled;
@@ -120,6 +160,10 @@ export default async function AnswerPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleJsonLd) }}
       />
       <BreadcrumbJsonLd items={breadcrumbs} />
       {isPreview && <PreviewOverlay />}
@@ -147,7 +191,7 @@ export default async function AnswerPage({
 
         <article>
           <header className="mb-10">
-            <div className="flex items-center gap-2 mb-4">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-4">
               {category && (
                 <span className="inline-block bg-[#75C043]/10 text-[#5DA233] text-[11.5px] font-mono font-bold uppercase tracking-wider px-2.5 py-1 rounded-full">
                   {category.name}
@@ -157,12 +201,20 @@ export default async function AnswerPage({
                 dateTime={answer.publishedAt}
                 className="text-[13px] font-mono text-ugle-gray/70"
               >
-                {new Date(answer.publishedAt).toLocaleDateString("en-US", {
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                })}
+                {formatDate(publishedDate)}
               </time>
+              {showUpdated && (
+                <span className="text-[13px] font-mono text-ugle-gray/70">
+                  · Updated{" "}
+                  <time dateTime={answer.updatedAt}>{formatDate(updatedDate)}</time>
+                </span>
+              )}
+              <span className="text-[13px] font-mono text-ugle-gray/70">
+                · By{" "}
+                <Link href="/about" className="hover:text-[#5DA233] transition-colors">
+                  Ugle Team
+                </Link>
+              </span>
             </div>
             <h1 className="text-[34px] md:text-[44px] font-extrabold tracking-[-0.02em] mb-6 text-ugle-slate leading-[1.1]">
               {answer.question}

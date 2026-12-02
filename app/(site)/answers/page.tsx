@@ -41,6 +41,7 @@ export async function generateMetadata({
       settings?.heroDescription ??
       "Direct answers about Ugle — privacy, search, transcription, pricing and platforms.",
     path,
+    rssUrl: "/answers/rss.xml",
   });
 }
 
