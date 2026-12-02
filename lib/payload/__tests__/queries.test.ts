@@ -22,6 +22,7 @@ import {
   getPostBySlug,
   getPostsPage,
   getRelatedPosts,
+  getRelatedPostsForAnswer,
 } from "../queries";
 
 const post = (id: number, overrides: Partial<Post> = {}) =>
@@ -80,6 +81,32 @@ describe("payload queries", () => {
       const source = post(1, { relatedPosts: [post(2), post(3), post(4), post(5)] });
       const result = await getRelatedPosts(source, 2);
       expect(result).toHaveLength(2);
+    });
+  });
+
+  describe("getRelatedPostsForAnswer", () => {
+    const answer = (overrides: Partial<Answer> = {}) =>
+      ({ id: 1, slug: "a-1", question: "Q?", ...overrides }) as unknown as Answer;
+
+    it("returns nothing when no related posts are explicitly selected", async () => {
+      await expect(getRelatedPostsForAnswer(answer({ relatedPosts: [] }))).resolves.toEqual([]);
+      expect(mocks.find).not.toHaveBeenCalled();
+    });
+
+    it("deduplicates selected posts and skips drafts", async () => {
+      const p2 = post(2, { _status: "published" });
+      const p3 = post(3, { _status: "draft" });
+      const result = await getRelatedPostsForAnswer(
+        answer({ relatedPosts: [p2, p2, p3] }),
+      );
+      expect(result.map((p) => p.id)).toEqual([2]);
+      expect(mocks.find).not.toHaveBeenCalled();
+    });
+
+    it("resolves raw IDs without falling back to category posts", async () => {
+      mocks.find.mockResolvedValue({ docs: [post(5, { _status: "published" })] });
+      const result = await getRelatedPostsForAnswer(answer({ relatedPosts: [5, 5] }));
+      expect(result.map((p) => p.id)).toEqual([5]);
     });
   });
 
