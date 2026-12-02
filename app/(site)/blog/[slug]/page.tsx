@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { draftMode } from "next/headers";
-import { getAllPostSlugs, getPostBySlug, getBlogSettings, getRelatedPosts } from "@/lib/payload/queries";
+import { getAllPostSlugs, getPostBySlug, getBlogSettings, getRelatedAnswersForPost, getRelatedPosts } from "@/lib/payload/queries";
 import GlobalCTA from "@/app/components/GlobalCTA";
+import { AnswerCard } from "@/app/components/answers/AnswerList";
 import { PostContent } from "@/app/components/blog/PostContent";
 import SocialShare from "@/app/components/blog/SocialShare";
 import { pageMetadata } from "@/app/lib/seo";
@@ -68,9 +69,10 @@ export default async function page({ params }: { params: Promise<{ slug: string 
 
   if (!post) notFound();
 
-  const [settings, relatedPosts] = await Promise.all([
+  const [settings, relatedPosts, relatedAnswers] = await Promise.all([
     getBlogSettings(),
     getRelatedPosts(post),
+    getRelatedAnswersForPost(post),
   ]);
 
   // Build breadcrumbs for BreadcrumbJsonLd
@@ -252,6 +254,18 @@ export default async function page({ params }: { params: Promise<{ slug: string 
                   </h3>
                   <p className="text-[15px] text-ugle-gray line-clamp-2">{related.excerpt}</p>
                 </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Related Answers */}
+        {relatedAnswers.length > 0 && (
+          <section className="mt-16">
+            <h2 className="text-[22px] font-bold text-ugle-slate mb-8">Related answers</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {relatedAnswers.map((related) => (
+                <AnswerCard key={related.id} answer={related} />
               ))}
             </div>
           </section>

@@ -6,7 +6,7 @@ import {
   getPublishedPostsForIndex,
 } from "@/lib/payload/queries";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 const STATIC_ROUTES: Record<string, string> = {
   "": "2026-09-16",
