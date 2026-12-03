@@ -16,13 +16,17 @@ const menuItems = [
       { id: 1, title: "Newsrooms", slug: "newsrooms" },
       { id: 2, title: "Podcasts", slug: "podcasts" },
       { id: 3, title: "Journalists", slug: "journalists" },
+      {
+        id: 4,
+        title: "Indian Multilingual Media",
+        slug: "indian-multilingual-media",
+      },
     ],
   },
   { id: 3, title: "Benchmarks", slug: "/benchmarks", subItems: [] },
   { id: 4, title: "Integrations", slug: "/integrations", subItems: [] },
   { id: 5, title: "Pricing", slug: "/pricing", subItems: [] },
   { id: 6, title: "Security", slug: "/security", subItems: [] },
-  { id: 7, title: "Answers", slug: "/answers", subItems: [] },
 ];
 
 export default function Header() {
@@ -75,7 +79,7 @@ export default function Header() {
 
                 {/* Desktop submenu */}
                 {item.subItems.length > 0 && (
-                  <div className="absolute top-full left-1/2 -translate-x-1/2 w-48 bg-white border border-ugle-light/60 rounded-xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 py-2 mt-3 translate-y-1 group-hover:translate-y-0">
+                  <div className="absolute top-full left-1/2 -translate-x-1/2 w-56 bg-white border border-ugle-light/60 rounded-xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 py-2 mt-3 translate-y-1 group-hover:translate-y-0">
                     {item.subItems.map((subItem) => (
                       <Link
                         key={subItem.id}
