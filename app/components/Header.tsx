@@ -16,10 +16,17 @@ const menuItems = [
       { id: 1, title: "Newsrooms", slug: "newsrooms" },
       { id: 2, title: "Podcasts", slug: "podcasts" },
       { id: 3, title: "Journalists", slug: "journalists" },
+      {
+        id: 4,
+        title: "Indian Multilingual Media",
+        slug: "indian-multilingual-media",
+      },
     ],
   },
-  { id: 3, title: "Pricing", slug: "/pricing", subItems: [] },
-  { id: 4, title: "Answers", slug: "/answers", subItems: [] },
+  { id: 3, title: "Benchmarks", slug: "/benchmarks", subItems: [] },
+  { id: 4, title: "Integrations", slug: "/integrations", subItems: [] },
+  { id: 5, title: "Pricing", slug: "/pricing", subItems: [] },
+  { id: 6, title: "Security", slug: "/security", subItems: [] },
 ];
 
 export default function Header() {
@@ -55,7 +62,7 @@ export default function Header() {
           </div>
 
           {/* Desktop nav */}
-          <nav className="hidden md:flex items-center gap-8 font-medium text-sm text-ugle-slate ml-auto">
+          <nav className="hidden md:flex items-center gap-5 lg:gap-7 font-medium text-sm text-ugle-slate ml-auto whitespace-nowrap">
             {menuItems.map((item) => (
               <div key={item.id} className="relative group">
                 <Link
@@ -72,7 +79,7 @@ export default function Header() {
 
                 {/* Desktop submenu */}
                 {item.subItems.length > 0 && (
-                  <div className="absolute top-full left-1/2 -translate-x-1/2 w-48 bg-white border border-ugle-light/60 rounded-xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 py-2 mt-3 translate-y-1 group-hover:translate-y-0">
+                  <div className="absolute top-full left-1/2 -translate-x-1/2 w-56 bg-white border border-ugle-light/60 rounded-xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 py-2 mt-3 translate-y-1 group-hover:translate-y-0">
                     {item.subItems.map((subItem) => (
                       <Link
                         key={subItem.id}
@@ -92,9 +99,9 @@ export default function Header() {
           <div className="hidden md:flex items-center gap-6 ml-8">
             <Link
               href="/download"
-              className="flex items-center justify-center bg-[#1C1C1C] hover:bg-[#75C043] text-white hover:text-[#1C1C1C] font-semibold px-5 py-2.5 rounded-lg shadow-sm transition-all text-sm"
+              className="flex items-center justify-center bg-[#1C1C1C] hover:bg-[#75C043] text-white hover:text-[#1C1C1C] font-semibold px-5 py-2.5 rounded-lg shadow-sm transition-all text-sm whitespace-nowrap"
             >
-              Request Trial
+              Start 15-Day Free Trial
             </Link>
           </div>
 
@@ -248,7 +255,7 @@ export default function Header() {
             onClick={() => setMobileOpen(false)}
             className="flex items-center justify-center w-full py-3 rounded-xl bg-[#1C1C1C] hover:bg-[#75C043] text-white hover:text-[#1C1C1C] font-semibold text-sm shadow-sm transition-all"
           >
-            Request Trial
+            Start 15-Day Free Trial
           </Link>
         </div>
       </div>
