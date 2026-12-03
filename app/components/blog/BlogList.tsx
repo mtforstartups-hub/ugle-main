@@ -1,11 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { loadMorePosts } from "@/app/actions/blog";
 import type { BlogListItem } from "@/lib/payload/blog-list";
 
 interface BlogListProps {
@@ -17,44 +15,29 @@ interface BlogListProps {
 
 /**
  * The first two posts of the first page form a 60/40 lead row. Everything
- * after that — the rest of the page and every "Load more" batch — is a 50/50
- * grid, so the rhythm never breaks mid-row.
+ * after that is a 50/50 grid, so the rhythm never breaks mid-row.
  */
 const LEAD_COUNT = 2;
 
 type CardVariant = "lead" | "narrow" | "standard";
 
 export default function BlogList({
-  items: initialItems,
+  items,
   currentPage,
-  totalPages: initialTotalPages,
+  totalPages,
   category,
 }: BlogListProps) {
-  const [items, setItems] = useState(initialItems);
-  const [page, setPage] = useState(currentPage);
-  const [totalPages, setTotalPages] = useState(initialTotalPages);
-  const [isPending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
-
-  const hasMore = page < totalPages;
   const showLead = currentPage === 1;
   const lead = showLead ? items.slice(0, LEAD_COUNT) : [];
   const rest = showLead ? items.slice(LEAD_COUNT) : items;
 
-  function loadMore() {
-    if (isPending || !hasMore) return;
-    setError(null);
-    startTransition(async () => {
-      try {
-        const next = await loadMorePosts({ page: page + 1, category });
-        setItems((prev) => [...prev, ...next.items]);
-        setPage(next.page);
-        setTotalPages(next.totalPages);
-      } catch {
-        setError("Couldn't load more posts. Please try again.");
-      }
-    });
-  }
+  const hrefFor = (page: number) => {
+    const params = new URLSearchParams();
+    if (page > 1) params.set("page", String(page));
+    if (category) params.set("category", category);
+    const query = params.toString();
+    return query ? `/blog?${query}` : "/blog";
+  };
 
   return (
     <div className="flex flex-col gap-10 md:gap-12">
@@ -96,45 +79,43 @@ export default function BlogList({
         </>
       )}
 
-      {/* Load more */}
-      {hasMore && (
-        <div className="flex flex-col items-center gap-3">
-          <button
-            type="button"
-            onClick={loadMore}
-            disabled={isPending}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#75C043] px-8 py-3 text-[15px] font-bold text-white transition-colors hover:bg-[#5DA233] disabled:cursor-not-allowed disabled:opacity-70"
-          >
-            {isPending && (
-              <Loader2 className="h-4 w-4 animate-spin" strokeWidth={2.5} />
-            )}
-            {isPending ? "Loading…" : "Load more posts"}
-          </button>
-          {error && (
-            <p role="alert" className="text-[13px] font-medium text-red-600">
-              {error}
-            </p>
+      {totalPages > 1 && (
+        <nav
+          aria-label="Blog pagination"
+          className="flex flex-wrap items-center justify-center gap-1 pt-4"
+        >
+          {currentPage > 1 && (
+            <Link
+              href={hrefFor(currentPage - 1)}
+              className="px-3 py-2 rounded-lg text-[13px] font-semibold text-ugle-slate hover:text-[#5DA233] transition-colors"
+            >
+              Previous
+            </Link>
           )}
-        </div>
-      )}
-
-      {!hasMore && items.length > 0 && (
-        <p className="text-center font-mono text-[12px] text-ugle-gray/60">
-          You&apos;ve reached the end.
-        </p>
-      )}
-
-      {/* Crawler-accessible static links for all articles so search engines discover every post */}
-      <nav aria-label="All Articles" className="sr-only">
-        <h2>All Articles</h2>
-        <ul>
-          {items.map((item) => (
-            <li key={item.slug}>
-              <Link href={item.path}>{item.title}</Link>
-            </li>
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+            <Link
+              key={page}
+              href={hrefFor(page)}
+              aria-current={page === currentPage ? "page" : undefined}
+              className={`w-9 h-9 inline-flex items-center justify-center rounded-lg text-[13px] font-bold transition-all ${
+                page === currentPage
+                  ? "bg-[#75C043] text-white shadow-sm"
+                  : "text-ugle-gray hover:bg-ugle-light/60 hover:text-ugle-slate"
+              }`}
+            >
+              {page}
+            </Link>
           ))}
-        </ul>
-      </nav>
+          {currentPage < totalPages && (
+            <Link
+              href={hrefFor(currentPage + 1)}
+              className="px-3 py-2 rounded-lg text-[13px] font-semibold text-ugle-slate hover:text-[#5DA233] transition-colors"
+            >
+              Next
+            </Link>
+          )}
+        </nav>
+      )}
     </div>
   );
 }

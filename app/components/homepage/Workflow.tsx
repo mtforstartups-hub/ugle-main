@@ -115,7 +115,7 @@ export default function Workflow() {
         </div>
 
         {/* Privacy statement */}
-        <div className="mb-16 p-8 md:p-14 bg-[#1C1C1C] rounded-3xl text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-10 shadow-2xl relative overflow-hidden">
+        <div className="p-8 md:p-14 bg-[#1C1C1C] rounded-3xl text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-10 shadow-2xl relative overflow-hidden">
           <div className="absolute top-0 right-0 size-125 bg-[#75C043] rounded-full blur-[150px] opacity-20 transform translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
           <div className="relative z-10 max-w-2xl">
             <div className="flex items-center gap-4 mb-8">
@@ -140,8 +140,15 @@ export default function Workflow() {
             />
           </div>
         </div>
+      </div>
+    </section>
+  );
+}
 
-        {/* Final CTA */}
+export function FinalCta() {
+  return (
+    <section className="py-16 md:py-20 bg-[#F8FAF9] border-t border-ugle-light/60">
+      <div className="max-w-5xl mx-auto px-6">
         <div className="text-center max-w-3xl mx-auto">
           <h2 className="text-5xl md:text-7xl font-bold tracking-tight text-ugle-slate mb-8">
             Index once.
@@ -153,12 +160,6 @@ export default function Workflow() {
           </p>
 
           <div className="flex flex-col sm:flex-row justify-center gap-6">
-            {/* <Link
-              href="/download"
-              className="inline-flex items-center justify-center bg-[#75C043] hover:bg-[#86d950] text-[#1C1C1C] font-bold py-5 px-12 rounded-2xl shadow-lg transition-transform hover:scale-105 text-xl"
-            >
-              Request Trial
-            </Link> */}
             <CTAButton />
           </div>
         </div>

@@ -1,7 +1,11 @@
 import { getAnswersPage } from "@/lib/payload/queries";
-import { SITE_URL, absoluteUrl } from "@/app/lib/seo";
+import { SITE_URL } from "@/app/lib/seo";
 
 export const revalidate = 3600;
+
+function safeCdata(value: string): string {
+  return value.replace(/]]>/g, "]]]]><![CDATA[>");
+}
 
 export async function GET() {
   const answersResult = await getAnswersPage({ limit: 20, page: 1 });
@@ -25,10 +29,11 @@ export async function GET() {
       .map((answer) => {
         const answerUrl = `${SITE_URL}/answers/${answer.slug}`;
         const pubDate = new Date(answer.publishedAt).toUTCString();
-        const description = answer.shortAnswer.replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">");
+        const title = safeCdata(answer.question);
+        const description = safeCdata(answer.shortAnswer);
         return `
     <item>
-      <title><![CDATA[${answer.question}]]></title>
+      <title><![CDATA[${title}]]></title>
       <link>${answerUrl}</link>
       <guid isPermaLink="true">${answerUrl}</guid>
       <pubDate>${pubDate}</pubDate>

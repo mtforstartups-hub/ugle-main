@@ -185,6 +185,8 @@ export interface Media {
   alt: string;
   caption?: string | null;
   credit?: string | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -297,6 +299,10 @@ export interface Post {
    */
   excerpt: string;
   /**
+   * Optional 40–60 word direct answer shown at the top of the article for readers and AI answer extraction.
+   */
+  tldr?: string | null;
+  /**
    * 1600×900 recommended
    */
   heroImage: number | Media;
@@ -329,7 +335,7 @@ export interface Post {
    */
   readingTime?: number | null;
   /**
-   * Controls homepage / featured placement
+   * Shows the post in the blog's Editor's picks shelf (up to 4, newest first). Featured posts are hidden from the main feed.
    */
   featured?: boolean | null;
   /**
@@ -668,6 +674,8 @@ export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
   credit?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -768,6 +776,7 @@ export interface PostsSelect<T extends boolean = true> {
   generateSlug?: T;
   slug?: T;
   excerpt?: T;
+  tldr?: T;
   heroImage?: T;
   content?: T;
   category?: T;
