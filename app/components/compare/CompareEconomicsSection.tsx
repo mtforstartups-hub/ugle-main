@@ -32,19 +32,14 @@ const TCO_BARS = [
   },
 ];
 
-export default function CompareEconomicsSection({
-  annualPrice = "$225",
-  origAnnualPrice = "$300",
-}: {
-  annualPrice?: string;
-  origAnnualPrice?: string;
-}) {
-  const licenseHighlights = [
-    `${annualPrice}/user/yr flat (${origAnnualPrice}/yr standard, 15% loyalty renewal)`,
-    "2 personal machines per seat via Dodo Payments",
-    "Free Education/Non-Commercial tier",
-    "Ungated 15-day trial · Read-only index retained",
-  ];
+const LICENSE_HIGHLIGHTS = [
+  "$225/user/yr flat ($300/yr standard, 15% loyalty renewal)",
+  "2 personal machines per seat via Dodo Payments",
+  "Free Education/Non-Commercial tier",
+  "Ungated 15-day trial · Read-only index retained",
+];
+
+export default function CompareEconomicsSection() {
   return (
     <section
       id="flat-economics"
@@ -64,10 +59,10 @@ export default function CompareEconomicsSection({
               <p>
                 When you compare tools across a multi-year horizon, licensing
                 terms matter as much as sticker price. Ugle.ai v1.0.1 is priced
-                at {annualPrice}/user/yr flat ({origAnnualPrice}/yr standard, 15%
-                loyalty renewal, 0% metering, 2 personal machines via Dodo
-                Payments), with a Free Education/Non-Commercial tier for
-                students, faculty, and non-commercial researchers.
+                at $225/user/yr flat ($300/yr standard, 15% loyalty renewal, 0%
+                metering, 2 personal machines via Dodo Payments), with a Free
+                Education/Non-Commercial tier for students, faculty, and
+                non-commercial researchers.
               </p>
               <p>
                 Better yet, you can validate everything before spending a
@@ -100,7 +95,7 @@ export default function CompareEconomicsSection({
             </div>
 
             <ul className="mt-6 space-y-2.5">
-              {licenseHighlights.map((item) => (
+              {LICENSE_HIGHLIGHTS.map((item) => (
                 <li
                   key={item}
                   className="flex items-start gap-2.5 text-sm font-medium text-ugle-slate"

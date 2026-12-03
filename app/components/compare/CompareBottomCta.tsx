@@ -1,10 +1,6 @@
 import Link from "next/link";
 
-export default function CompareBottomCta({
-  annualPrice = "$225",
-}: {
-  annualPrice?: string;
-}) {
+export default function CompareBottomCta() {
   return (
     <section className="w-full border-t border-ugle-light/60 bg-white py-16 md:py-24">
       <div className="mx-auto max-w-7xl px-6">
@@ -32,9 +28,9 @@ export default function CompareBottomCta({
             </Link>
           </div>
           <p className="mt-6 text-xs text-white/60 sm:text-sm">
-            ~192 MB installer (macOS 13.4+ / Windows 10 64-bit+) &middot;{" "}
-            {annualPrice}/user/yr flat &middot; 2 personal machines &middot;
-            Dodo Payments
+            ~192 MB installer (macOS 13.4+ / Windows 10 64-bit+) &middot;
+            $225/user/yr flat &middot; 2 personal machines &middot; Dodo
+            Payments
           </p>
         </div>
       </div>
